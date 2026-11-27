@@ -1,0 +1,81 @@
+@page "/expenses/add"
+@using Masrwof.Components.Data
+@using Masrwof.Components.Model
+@using Masrwof.Components.interfaces
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@inject InterfaceCategory CategoryService
+@inject NavigationManager Navigation
+
+<h2 class="text-primary fw-bold">إضافة مصروف</h2>
+
+<EditForm Model="@expense" OnValidSubmit="@HandleValidSubmit">
+    <DataAnnotationsValidator />
+
+    <p>
+        <label>الاسم</label>
+        <InputText @bind-Value="expense.Name" style="width:100%;" />
+    </p>
+
+    <p>
+        <label>المبلغ</label>
+        <InputNumber @bind-Value="expense.Amount" style="width:100%;" />
+    </p>
+
+    <p>
+        <label>التاريخ</label>
+        <InputDate @bind-Value="expense.Date" style="width:100%;" />
+    </p>
+
+    <p>
+        <label>التصنيف</label>
+        <select @bind="expense.CategoryId" style="width:100%;">
+            <option value="@Guid.Empty">-- اختر التصنيف --</option>
+            @foreach (var item in categories)
+            {
+                <option value="@item.Id">@item.Name</option>
+            }
+        </select>
+        @if (categoryMissing)
+        {
+            <span style="color:red;">يجب اختيار تصنيف</span>
+        }
+    </p>
+
+    <p>
+        <button type="submit" class="btn btn-success px-4">حفظ</button>
+        <button type="button" class="btn btn-secondary px-4" @onclick="GoBack">إلغاء</button>
+    </p>
+</EditForm>
+
+@code {
+    private Expense expense = new Expense { Date = DateTime.Today };
+    private List<Category> categories = new();
+    private bool categoryMissing;
+
+    protected override void OnInitialized()
+    {
+        categories = CategoryService.GetAllCategory();
+    }
+
+    private void HandleValidSubmit()
+    {
+        if (expense.CategoryId == Guid.Empty)
+        {
+            categoryMissing = true;
+            return;
+        }
+
+        categoryMissing = false;
+        expense.Id = Guid.NewGuid();
+        Db.Expenses.Add(expense);
+        Db.SaveChanges();
+        GoBack();
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/expensesList");
+    }
+}

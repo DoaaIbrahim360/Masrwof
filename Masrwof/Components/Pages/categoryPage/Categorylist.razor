@@ -1,0 +1,52 @@
+﻿using Masrwof.Components.Model;
+@page "/categories"
+@using Masrwof.Components.Model
+@using Masrwof.Components.interfaces
+@inject InterfaceCategory CategoryService
+@inject NavigationManager Navigation
+
+<h3>التصنيفات</h3>
+
+<button type="button" @onclick="GoToAdd">إضافة تصنيف</button>
+
+@if (categories == null || categories.Count == 0)
+{
+    <p>لا توجد تصنيفات بعد.</p>
+}
+else
+{
+    <ul>
+        @foreach (var c in categories)
+        {
+            <li>
+                @c.Name
+                <button type="button" @onclick="() => GoToEdit(c.Id)">تعديل</button>
+                <button type="button" @onclick="() => GoToView(c.Id)">عرض</button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<Category>? categories;
+
+    protected override void OnInitialized()
+    {
+        categories = CategoryService.GetAllCategory();
+    }
+
+    private void GoToAdd()
+    {
+        Navigation.NavigateTo("/categories/add");
+    }
+
+    private void GoToEdit(Guid id)
+    {
+        Navigation.NavigateTo($"/categories/edit/{id}");
+    }
+
+    private void GoToView(Guid id)
+    {
+        Navigation.NavigateTo($"/categories/view/{id}");
+    }
+}

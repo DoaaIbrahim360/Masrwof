@@ -1,0 +1,58 @@
+﻿@page "/expense/add"
+@page "/expense/edit/{id:guid}"
+@using Masrwof.Components.Model
+@using Masrwof.Components.interfaces
+@using Masrwof.Services
+
+@inject IExpenseService ExpenseService
+@inject NavigationManager Navigation
+
+<div class="expense-form-container">
+<EditForm Model="@expense" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />  
+    <div class="expense-form-group">
+        <label class="expense-form-label">المصروف</label>
+        <input type="text" class="expense-form-input" @bind="expense.Name" required/>
+        </div>
+        <div class="Expense-form-group">
+            <label class="Expense-form-label"> الفئة</label>
+            <select class="expense-form-input" @bind="expense.Category">
+                <option value="طعام"> طعام</option>
+                <option value="مواصلات"> مواصلات</option>
+                <option value="فواتير"> فواتير</option>
+                <option value="صحة"> صحة</option>
+                <option value="اخرى"> اخرى</option>
+                </select>
+                </div>
+<div class="expense-form-group">
+            <label class="expense-form-label"> التاريخ</label>
+            <input type="date" class="expense-form-input" @bind="expense.Date"/>
+</div>
+        <div class="expense-actions">
+            <button type="submit" class="expense-btn Expense-btn-primary"> حفظ</button>
+            <button type="button" class="expense-btn" @onclick="GoBack">إلغاء</button>
+        </div>
+        </EditForm>
+        </div>
+@code{
+    [Parameter] public Guid Id { get; set; }
+    private Expense expense=new();
+    protected override void OnInitialized()
+    {
+        if (Id != Guid.Empty)
+        {
+            expense =ExpenseService.GetExpenseById(Id) ?? new();
+            if (expense.Id == Guid.Empty) Navigation.NavigateTo("/expensesList");
+        }
+    }
+    private void HandleSubmit()
+    {
+        ExpenseService.UpdateExpense(expense);
+        GoBack();
+    }
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/expensesList");
+    }
+}
+  

@@ -1,0 +1,91 @@
+﻿@using Masrwof.Components.interfaces
+@using Masrwof.Components.Model
+@page "/categories/{action}"
+@page "/categories/{action}/{id:guid}"
+@inject InterfaceCategory CategoryService
+@inject NavigationManager Navigation
+
+<EditForm Model="@category" OnValidSubmit="@HandleValidSubmit">
+    <DataAnnotationsValidator />
+
+    <p>
+        <label>اسم الفئة</label>
+        <input type="text"
+               @bind="category.Name"
+               disabled="@isReadOnly"
+               style="width:100%;"
+               required />
+    </p>
+
+    @if (!isReadOnly)
+    {
+        <p style="text-align:left;">
+            <button type="submit">
+                @(Action.Equals("edit",
+                StringComparison.OrdinalIgnoreCase)
+                ? "تعديل" : "إضافة")
+            </button>
+
+            <button type="button" @onclick="GoBack">
+                إلغاء
+            </button>
+        </p>
+    }
+    else
+    {
+        <button type="button" @onclick="GoBack">
+            رجوع
+        </button>
+    }
+
+</EditForm>
+
+@code {
+    [Parameter] public string Action { get; set; } = "add";
+    [Parameter] public Guid? Id { get; set; }
+
+    private Category category = new Category();
+    private bool isReadOnly;
+
+    protected override Task OnInitializedAsync()
+    {
+        isReadOnly = Action.Equals(
+            "view", StringComparison.OrdinalIgnoreCase);
+
+        if (Id.HasValue &&
+            !Action.Equals("add", StringComparison.OrdinalIgnoreCase))
+        {
+            category = CategoryService.GetCategoryById(Id.Value);
+
+            if (category.Id == Guid.Empty)
+                Navigation.NavigateTo("/categories");
+        }
+        else
+        {
+            category = new Category();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void HandleValidSubmit()
+    {
+        if (Action.Equals("edit",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            CategoryService.UpdateCategory(category);
+        }
+        else if (Action.Equals("add",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            CategoryService.AddCategory(category);
+        }
+
+        GoBack();
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/categories");
+    }
+}
