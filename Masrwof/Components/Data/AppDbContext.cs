@@ -11,6 +11,6 @@ namespace Masrwof.Components.Data
 
         public DbSet<Expense> Expenses { get; set; }
         public DbSet<Category> Category { get; set; }
-         
+         //اضافة category 
     }
 }
